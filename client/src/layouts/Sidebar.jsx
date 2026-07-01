@@ -10,7 +10,7 @@ import {
 
 const NAV = [
   { to: '/', label: 'Dashboard', icon: IconDashboard, end: true },
-  { to: '/projects', label: 'Projects', icon: IconProjects, soon: true },
+  { to: '/projects', label: 'Projects', icon: IconProjects },
   { to: '/bugs', label: 'Bug Tracker', icon: IconBug, soon: true },
   { to: '/toolbox', label: 'Dev Toolbox', icon: IconToolbox, soon: true },
   { to: '/notes', label: 'Notes', icon: IconNotes, soon: true },

@@ -8,6 +8,8 @@ import Login from './pages/Login.jsx';
 import Register from './pages/Register.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import Profile from './pages/Profile.jsx';
+import Projects from './pages/Projects.jsx';
+import ProjectBoard from './pages/ProjectBoard.jsx';
 import ComingSoon from './pages/ComingSoon.jsx';
 
 export default function App() {
@@ -30,10 +32,8 @@ export default function App() {
             >
               <Route path="/" element={<Dashboard />} />
               <Route path="/profile" element={<Profile />} />
-              <Route
-                path="/projects"
-                element={<ComingSoon title="Project Management" description="Kanban, sprints, teams & timelines — Phase 2." />}
-              />
+              <Route path="/projects" element={<Projects />} />
+              <Route path="/projects/:id" element={<ProjectBoard />} />
               <Route
                 path="/bugs"
                 element={<ComingSoon title="Bug Tracker" description="Priorities, uploads, comments & filters — Phase 3." />}
