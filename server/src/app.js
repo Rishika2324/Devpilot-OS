@@ -7,6 +7,7 @@ import { env } from './config/env.js';
 import routes from './routes/index.js';
 import { apiLimiter } from './middlewares/rateLimit.middleware.js';
 import { notFound, errorHandler } from './middlewares/error.middleware.js';
+import { UPLOAD_DIR } from './middlewares/upload.middleware.js';
 
 /**
  * Builds and configures the Express application.
@@ -15,8 +16,8 @@ import { notFound, errorHandler } from './middlewares/error.middleware.js';
 export function createApp() {
   const app = express();
 
-  // Security headers
-  app.use(helmet());
+  // Security headers. Allow static uploads to be embedded cross-origin (dev SPA).
+  app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 
   // CORS — allow the SPA origin
   app.use(
@@ -32,6 +33,9 @@ export function createApp() {
 
   // Request logging
   app.use(morgan(env.isProd ? 'combined' : 'dev'));
+
+  // Serve uploaded files (bug attachments, etc.)
+  app.use('/uploads', express.static(UPLOAD_DIR));
 
   // Rate limiting (global)
   app.use(env.apiPrefix, apiLimiter);

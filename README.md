@@ -77,7 +77,7 @@ npm run dev               # starts SPA on http://localhost:5173
 ## Roadmap
 
 - [x] **Phase 1 — Foundation:** Monorepo, backend architecture, Auth (register/login/JWT/roles), frontend shell, theming
-- [ ] Phase 2 — Project Management + Kanban
+- [x] **Phase 2 — Project Management + Kanban:** Projects, tasks, drag-and-drop board, access control
 - [ ] Phase 3 — Bug Tracker (uploads, comments, filters)
 - [ ] Phase 4 — Developer Toolbox (JSON/JWT/UUID/Regex/…)
 - [ ] Phase 5 — Notes, SQL / API / Salesforce libraries

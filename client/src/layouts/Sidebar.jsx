@@ -11,8 +11,8 @@ import {
 const NAV = [
   { to: '/', label: 'Dashboard', icon: IconDashboard, end: true },
   { to: '/projects', label: 'Projects', icon: IconProjects },
-  { to: '/bugs', label: 'Bug Tracker', icon: IconBug, soon: true },
-  { to: '/toolbox', label: 'Dev Toolbox', icon: IconToolbox, soon: true },
+  { to: '/bugs', label: 'Bug Tracker', icon: IconBug },
+  { to: '/toolbox', label: 'Dev Toolbox', icon: IconToolbox },
   { to: '/notes', label: 'Notes', icon: IconNotes, soon: true },
   { to: '/profile', label: 'Profile', icon: IconUser },
 ];
