@@ -1,0 +1,19 @@
+import { Router } from 'express';
+import authRoutes from './auth.routes.js';
+
+/**
+ * Central API router. Each module mounts its own sub-router here,
+ * keeping route registration modular as the app grows.
+ */
+const router = Router();
+
+router.get('/health', (_req, res) => {
+  res.json({ success: true, message: 'DevPilot OS API is healthy', timestamp: new Date().toISOString() });
+});
+
+router.use('/auth', authRoutes);
+// Future modules mount here:
+// router.use('/projects', projectRoutes);
+// router.use('/bugs', bugRoutes);
+
+export default router;
