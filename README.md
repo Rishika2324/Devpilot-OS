@@ -78,8 +78,8 @@ npm run dev               # starts SPA on http://localhost:5173
 
 - [x] **Phase 1 — Foundation:** Monorepo, backend architecture, Auth (register/login/JWT/roles), frontend shell, theming
 - [x] **Phase 2 — Project Management + Kanban:** Projects, tasks, drag-and-drop board, access control
-- [ ] Phase 3 — Bug Tracker (uploads, comments, filters)
-- [ ] Phase 4 — Developer Toolbox (JSON/JWT/UUID/Regex/…)
+- [x] **Phase 3 — Bug Tracker:** sequential refs, uploads, comments, filters, search, pagination, stats
+- [x] **Phase 4 — Developer Toolbox:** 11 offline tools (JSON/JWT/UUID/password/regex/cron/timestamp/color/markdown/Base64/hash)
 - [ ] Phase 5 — Notes, SQL / API / Salesforce libraries
 - [ ] Phase 6 — Reports, Notifications (Socket.io), Admin, Global Search, Profile
 

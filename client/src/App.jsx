@@ -13,7 +13,7 @@ import ProjectBoard from './pages/ProjectBoard.jsx';
 import Toolbox from './pages/Toolbox.jsx';
 import Bugs from './pages/Bugs.jsx';
 import BugDetail from './pages/BugDetail.jsx';
-import ComingSoon from './pages/ComingSoon.jsx';
+import Notes from './pages/Notes.jsx';
 
 export default function App() {
   return (
@@ -40,10 +40,7 @@ export default function App() {
               <Route path="/bugs" element={<Bugs />} />
               <Route path="/bugs/:id" element={<BugDetail />} />
               <Route path="/toolbox" element={<Toolbox />} />
-              <Route
-                path="/notes"
-                element={<ComingSoon title="Developer Notes" description="Markdown notes, tags & search — Phase 5." />}
-              />
+              <Route path="/notes" element={<Notes />} />
             </Route>
 
             {/* Fallback */}

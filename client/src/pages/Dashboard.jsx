@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   Chart as ChartJS,
@@ -15,6 +16,35 @@ import { Line, Doughnut } from 'react-chartjs-2';
 import { useAuth } from '../context/AuthContext.jsx';
 import StatCard from '../components/StatCard.jsx';
 import { IconProjects, IconBug, IconNotes, IconToolbox } from '../components/Icons.jsx';
+import { projectApi } from '../services/projectService.js';
+import { bugApi } from '../services/bugService.js';
+import { noteApi } from '../services/noteService.js';
+import { activityApi } from '../services/activityService.js';
+import * as Tools from '../components/toolbox/tools.jsx';
+
+const TOOLS_COUNT = Object.keys(Tools).length;
+const BUG_STATUS_LABELS = ['open', 'in_progress', 'resolved', 'closed', 'reopened'];
+
+const ACTION_LABELS = {
+  project_created: 'Created project',
+  bug_created: 'Reported bug',
+  bug_resolved: 'Resolved bug',
+  note_created: 'Added note',
+};
+
+function timeAgo(dateStr) {
+  const diffMs = Date.now() - new Date(dateStr).getTime();
+  const mins = Math.floor(diffMs / 60000);
+  if (mins < 1) return 'just now';
+  if (mins < 60) return `${mins}m ago`;
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return `${hours}h ago`;
+  const days = Math.floor(hours / 24);
+  if (days === 1) return 'Yesterday';
+  return `${days}d ago`;
+}
+
+const WEEKDAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 ChartJS.register(
   CategoryScale,
@@ -28,32 +58,6 @@ ChartJS.register(
   Filler
 );
 
-// Demo analytics data (wired to real APIs in later phases).
-const activityData = {
-  labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
-  datasets: [
-    {
-      label: 'Tasks completed',
-      data: [5, 8, 6, 11, 9, 4, 7],
-      borderColor: '#2563eb',
-      backgroundColor: 'rgba(37,99,235,0.12)',
-      fill: true,
-      tension: 0.4,
-    },
-  ],
-};
-
-const bugStatusData = {
-  labels: ['Open', 'In Progress', 'Resolved'],
-  datasets: [
-    {
-      data: [8, 5, 21],
-      backgroundColor: ['#f43f5e', '#f59e0b', '#10b981'],
-      borderWidth: 0,
-    },
-  ],
-};
-
 const chartOptions = {
   responsive: true,
   maintainAspectRatio: false,
@@ -66,6 +70,59 @@ const chartOptions = {
 
 export default function Dashboard() {
   const { user } = useAuth();
+  const [counts, setCounts] = useState({ projects: null, bugStats: null, notes: null });
+  const [recentActivity, setRecentActivity] = useState(null);
+  const [weekly, setWeekly] = useState(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const [projects, bugStats, notes, recent, days] = await Promise.all([
+          projectApi.list(),
+          bugApi.stats(),
+          noteApi.list({ limit: 1 }),
+          activityApi.recent(),
+          activityApi.weekly(),
+        ]);
+        if (!cancelled) {
+          setCounts({ projects: projects.length, bugStats, notes: notes.total });
+          setRecentActivity(recent);
+          setWeekly(days);
+        }
+      } catch {
+        // Leave state as null (rendered as loading/—) if any endpoint fails.
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const bugStatusData = {
+    labels: ['Open', 'In Progress', 'Resolved', 'Closed', 'Reopened'],
+    datasets: [
+      {
+        data: BUG_STATUS_LABELS.map((s) => counts.bugStats?.byStatus?.[s] || 0),
+        backgroundColor: ['#f43f5e', '#f59e0b', '#10b981', '#64748b', '#8b5cf6'],
+        borderWidth: 0,
+      },
+    ],
+  };
+
+  const activityData = {
+    labels: (weekly || []).map((d) => WEEKDAY_LABELS[new Date(d.day).getDay()]),
+    datasets: [
+      {
+        label: 'Events',
+        data: (weekly || []).map((d) => d.count),
+        borderColor: '#2563eb',
+        backgroundColor: 'rgba(37,99,235,0.12)',
+        fill: true,
+        tension: 0.4,
+      },
+    ],
+  };
 
   return (
     <div className="space-y-6">
@@ -80,10 +137,20 @@ export default function Dashboard() {
 
       {/* Stat cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label="Active Projects" value="6" delta="+2 this week" icon={IconProjects} accent="brand" />
-        <StatCard label="Open Bugs" value="8" delta="-3 since Monday" icon={IconBug} accent="rose" />
-        <StatCard label="Notes" value="24" icon={IconNotes} accent="amber" />
-        <StatCard label="Tools Used" value="11" icon={IconToolbox} accent="green" />
+        <StatCard
+          label="Active Projects"
+          value={counts.projects ?? '—'}
+          icon={IconProjects}
+          accent="brand"
+        />
+        <StatCard
+          label="Open Bugs"
+          value={counts.bugStats?.open ?? '—'}
+          icon={IconBug}
+          accent="rose"
+        />
+        <StatCard label="Notes" value={counts.notes ?? '—'} icon={IconNotes} accent="amber" />
+        <StatCard label="Tools Available" value={TOOLS_COUNT} icon={IconToolbox} accent="green" />
       </div>
 
       {/* Charts */}
@@ -98,7 +165,11 @@ export default function Dashboard() {
             <span className="text-xs text-slate-400">Last 7 days</span>
           </div>
           <div className="h-64">
-            <Line data={activityData} options={chartOptions} />
+            {weekly ? (
+              <Line data={activityData} options={chartOptions} />
+            ) : (
+              <div className="grid h-full place-items-center text-sm text-slate-400">Loading…</div>
+            )}
           </div>
         </motion.div>
 
@@ -110,14 +181,18 @@ export default function Dashboard() {
         >
           <h2 className="mb-4 font-semibold text-slate-800 dark:text-slate-100">Bug Status</h2>
           <div className="h-64">
-            <Doughnut
-              data={bugStatusData}
-              options={{
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: { legend: { position: 'bottom' } },
-              }}
-            />
+            {counts.bugStats ? (
+              <Doughnut
+                data={bugStatusData}
+                options={{
+                  responsive: true,
+                  maintainAspectRatio: false,
+                  plugins: { legend: { position: 'bottom' } },
+                }}
+              />
+            ) : (
+              <div className="grid h-full place-items-center text-sm text-slate-400">Loading…</div>
+            )}
           </div>
         </motion.div>
       </div>
@@ -125,22 +200,27 @@ export default function Dashboard() {
       {/* Recent activity */}
       <div className="card">
         <h2 className="mb-4 font-semibold text-slate-800 dark:text-slate-100">Recent Activity</h2>
-        <ul className="divide-y divide-slate-100 dark:divide-slate-800">
-          {[
-            ['Created project', 'Payment Gateway Integration', '2h ago'],
-            ['Resolved bug', '#DP-142 Login redirect loop', '5h ago'],
-            ['Added note', 'SOQL performance tips', 'Yesterday'],
-            ['Used tool', 'JWT Decoder', 'Yesterday'],
-          ].map(([action, target, time]) => (
-            <li key={target} className="flex items-center justify-between py-3 text-sm">
-              <span className="text-slate-600 dark:text-slate-300">
-                <span className="font-medium text-slate-900 dark:text-white">{action}</span> ·{' '}
-                {target}
-              </span>
-              <span className="text-xs text-slate-400">{time}</span>
-            </li>
-          ))}
-        </ul>
+        {recentActivity === null ? (
+          <p className="py-6 text-center text-sm text-slate-400">Loading…</p>
+        ) : recentActivity.length === 0 ? (
+          <p className="py-6 text-center text-sm text-slate-400">
+            No activity yet — create a project, bug or note to see it here.
+          </p>
+        ) : (
+          <ul className="divide-y divide-slate-100 dark:divide-slate-800">
+            {recentActivity.map((a) => (
+              <li key={a._id} className="flex items-center justify-between py-3 text-sm">
+                <span className="text-slate-600 dark:text-slate-300">
+                  <span className="font-medium text-slate-900 dark:text-white">
+                    {ACTION_LABELS[a.action] || a.action}
+                  </span>{' '}
+                  · {a.label}
+                </span>
+                <span className="text-xs text-slate-400">{timeAgo(a.createdAt)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </div>
   );

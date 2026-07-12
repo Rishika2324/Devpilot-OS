@@ -13,7 +13,7 @@ const NAV = [
   { to: '/projects', label: 'Projects', icon: IconProjects },
   { to: '/bugs', label: 'Bug Tracker', icon: IconBug },
   { to: '/toolbox', label: 'Dev Toolbox', icon: IconToolbox },
-  { to: '/notes', label: 'Notes', icon: IconNotes, soon: true },
+  { to: '/notes', label: 'Notes', icon: IconNotes },
   { to: '/profile', label: 'Profile', icon: IconUser },
 ];
 

@@ -1,6 +1,8 @@
 import { Bug, BUG_STATUS } from '../models/Bug.js';
 import { getNextSequence } from '../models/Counter.js';
 import { ApiError } from '../utils/ApiError.js';
+import { ACTIVITY_ACTION } from '../models/Activity.js';
+import * as activityService from './activity.service.js';
 
 const populate = [
   { path: 'reporter', select: 'name email avatarUrl' },
@@ -70,16 +72,20 @@ export async function createBug(userId, payload, attachments = []) {
     reporter: userId,
     attachments,
   });
+  activityService.log(userId, ACTIVITY_ACTION.BUG_CREATED, `${bug.ref} ${bug.title}`);
   return bug.populate(populate);
 }
 
-export async function updateBug(id, payload) {
+export async function updateBug(userId, id, payload) {
   const bug = await Bug.findById(id);
   if (!bug) throw ApiError.notFound('Bug not found');
 
   // Track resolution timestamp when moving in/out of a resolved state.
   if (payload.status) {
     const resolving = [BUG_STATUS.RESOLVED, BUG_STATUS.CLOSED].includes(payload.status);
+    if (resolving && !bug.resolvedAt) {
+      activityService.log(userId, ACTIVITY_ACTION.BUG_RESOLVED, `${bug.ref} ${bug.title}`);
+    }
     bug.resolvedAt = resolving ? bug.resolvedAt || new Date() : undefined;
   }
 

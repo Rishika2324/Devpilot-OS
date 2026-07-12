@@ -1,6 +1,8 @@
 import { Project } from '../models/Project.js';
 import { Task } from '../models/Task.js';
 import { ApiError } from '../utils/ApiError.js';
+import { ACTIVITY_ACTION } from '../models/Activity.js';
+import * as activityService from './activity.service.js';
 
 /** Filter matching projects the user owns or is a member of. */
 function accessFilter(userId) {
@@ -46,6 +48,7 @@ export async function createProject(userId, payload) {
     owner: userId,
     members: [{ user: userId, role: 'owner' }],
   });
+  activityService.log(userId, ACTIVITY_ACTION.PROJECT_CREATED, project.name);
   return project.populate('owner', 'name email avatarUrl');
 }
 

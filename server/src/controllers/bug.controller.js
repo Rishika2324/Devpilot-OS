@@ -39,7 +39,7 @@ export const createBug = asyncHandler(async (req, res) => {
 
 /** PATCH /bugs/:id */
 export const updateBug = asyncHandler(async (req, res) => {
-  const bug = await bugService.updateBug(req.params.id, req.body);
+  const bug = await bugService.updateBug(req.user._id, req.params.id, req.body);
   sendSuccess(res, { message: 'Bug updated', data: { bug } });
 });
 
